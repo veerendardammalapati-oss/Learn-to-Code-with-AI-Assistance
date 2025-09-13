@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeMentor - AI-Powered Code Learning Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1f2937;
+            --light: #f9fafb;
+            --gray: #6b7280;
+            --gray-light: #e5e7eb;
+            --code-bg: #1e1e1e;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--dark);
+            background-color: var(--light);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        header {
+            background-color: white;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            padding: 16px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+        
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background-color: var(--primary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 24px;
+        }
+        
+        nav a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        
+        nav a:hover {
+            color: var(--primary);
+        }
+        
+        .user-actions {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            font-family: inherit;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--gray-light);
+            color: var(--dark);
+        }
+        
+        .btn-outline:hover {
+            background-color: var(--gray-light);
+        }
+        
+        .hero {
+            padding: 80px 0;
+            text-align: center;
+            background: linear-gradient(to bottom right, #f0f9ff, #e0f2fe);
+        }
+        
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            color: var(--dark);
+        }
+        
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--gray);
+            max-width: 700px;
+            margin: 0 auto 32px;
+        }
+        
+        .features {
+            padding: 80px 0;
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+        
+        .section-title h2 {
+            font-size: 2.5rem;
+            margin-bottom: 16px;
+        }
+        
+        .section-title p {
+            font-size: 1.125rem;
+            color: var(--gray);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 32px;
+        }
+        
+        .feature-card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            background-color: rgba(99, 102, 241, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+        
+        .feature-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 16px;
+        }
+        
+        .feature-card p {
+            color: var(--gray);
+        }
+        
+        .platform-section {
+            padding: 80px 0;
+            background-color: white;
+        }
+        
+        .platform-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 48px;
+            align-items: center;
+        }
+        
+        .platform-content h2 {
+            font-size: 2.5rem;
+            margin-bottom: 24px;
+        }
+        
+        .platform-content p {
+            font-size: 1.125rem;
+            color: var(--gray);
+            margin-bottom: 32px;
+        }
+        
+        .code-editor {
+            background-color: var(--code-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .editor-header {
+            background-color: #2d2d2d;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .editor-title {
+            color: white;
+            font-weight: 500;
+        }
+        
+        .editor-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .editor-action {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        
+        .editor-action.red {
+            background-color: #ff5f56;
+        }
+        
+        .editor-action.yellow {
+            background-color: #ffbd2e;
+        }
+        
+        .editor-action.green {
+            background-color: #27c93f;
+        }
+        
+        .editor-content {
+            padding: 20px;
+            font-family: 'Fira Code', monospace;
+            color: #d4d4d4;
+            line-height: 1.5;
+        }
+        
+        .code-line {
+            margin-bottom: 4px;
+        }
+        
+        .code-comment {
+            color: #6a9955;
+        }
+        
+        .code-keyword {
+            color: #c586c0;
+        }
+        
+        .code-function {
+            color: #dcdcaa;
+        }
+        
+        .code-string {
+            color: #ce9178;
+        }
+        
+        .code-number {
+            color: #b5cea8;
+        }
+        
+        .tutorials {
+            padding: 80px 0;
+            background-color: #f9fafb;
+        }
+        
+        .tutorials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 32px;
+        }
+        
+        .tutorial-card {
+            background-color: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s;
+        }
+        
+        .tutorial-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .tutorial-image {
+            height: 160px;
+            background-color: #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray);
+        }
+        
+        .tutorial-content {
+            padding: 24px;
+        }
+        
+        .difficulty {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 12px;
+        }
+        
+        .difficulty.beginner {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+        
+        .difficulty.intermediate {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+        
+        .difficulty.advanced {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .tutorial-content h3 {
+            font-size: 1.25rem;
+            margin-bottom: 12px;
+        }
+        
+        .tutorial-content p {
+            color: var(--gray);
+            margin-bottom: 20px;
+        }
+        
+        .tutorial-meta {
+            display: flex;
+            justify-content: space-between;
+            color: var(--gray);
+            font-size: 0.875rem;
+        }
+        
+        .cta-section {
+            padding: 80px 0;
+            text-align: center;
+            background: linear-gradient(to bottom right, #6366f1, #4f46e5);
+            color: white;
+        }
+        
+        .cta-section h2 {
+            font-size: 2.5rem;
+            margin-bottom: 24px;
+        }
+        
+        .cta-section p {
+            font-size: 1.125rem;
+            max-width: 600px;
+            margin: 0 auto 32px;
+            opacity: 0.9;
+        }
+        
+        .btn-light {
+            background-color: white;
+            color: var(--primary);
+        }
+        
+        .btn-light:hover {
+            background-color: #f3f4f6;
+        }
+        
+        footer {
+            background-color: var(--dark);
+            color: white;
+            padding: 60px 0 40px;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        
+        .footer-column h3 {
+            font-size: 1.125rem;
+            margin-bottom: 20px;
+        }
+        
+        .footer-column ul {
+            list-style: none;
+        }
+        
+        .footer-column ul li {
+            margin-bottom: 12px;
+        }
+        
+        .footer-column a {
+            color: #d1d5db;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        
+        .footer-column a:hover {
+            color: white;
+        }
+        
+        .footer-bottom {
+            border-top: 1px solid #374151;
+            padding-top: 20px;
+            text-align: center;
+            color: #9ca3af;
+            font-size: 0.875rem;
+        }
+        
+        /* Code analysis modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 24px;
+            position: relative;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+        
+        .analysis-result {
+            margin-top: 20px;
+        }
+        
+        .error-item {
+            padding: 12px;
+            border-left: 4px solid var(--danger);
+            background-color: #fef2f2;
+            margin-bottom: 12px;
+            border-radius: 4px;
+        }
+        
+        .suggestion-item {
+            padding: 12px;
+            border-left: 4px solid var(--secondary);
+            background-color: #f0fdf4;
+            margin-bottom: 12px;
+            border-radius: 4px;
+        }
+        
+        @media (max-width: 768px) {
+            .platform-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            nav ul {
+                display: none;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <div class="logo-icon">C</div>
+                <span>CodeMentor</span>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#platform">Platform</a></li>
+                    <li><a href="#tutorials">Tutorials</a></li>
+                    <li><a href="#pricing">Pricing</a></li>
+                </ul>
+            </nav>
+            <div class="user-actions">
+                <button class="btn btn-outline">Sign In</button>
+                <button class="btn btn-primary">Get Started</button>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <h1>Learn to Code with AI Assistance</h1>
+            <p>An intelligent programming education platform that helps you learn, debug, and master coding skills with personalized AI guidance.</p>
+            <button class="btn btn-primary">Start Learning Now</button>
+        </div>
+    </section>
+
+    <section class="features" id="features">
+        <div class="container">
+            <div class="section-title">
+                <h2>Powerful Learning Features</h2>
+                <p>Our AI-powered platform provides everything you need to become a better programmer</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m12 15 2 2 4-4"></path>
+                            <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+                        </svg>
+                    </div>
+                    <h3>Code Analysis</h3>
+                    <p>Get detailed explanations of your code's functionality, structure, and potential improvements.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" x2="12" y1="8" y2="12"></line>
+                            <line x1="12" x2="12.01" y1="16" y2="16"></line>
+                        </svg>
+                    </div>
+                    <h3>Error Detection</h3>
+                    <p>Identify bugs and errors in your code with intelligent suggestions for fixing them.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                        </svg>
+                    </div>
+                    <h3>Exercise Generation</h3>
+                    <p>Receive personalized coding exercises based on your skill level and learning goals.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 5v14"></path>
+                            <path d="M5 12h14"></path>
+                        </svg>
+                    </div>
+                    <h3>Step-by-Step Guidance</h3>
+                    <p>Follow interactive tutorials that break down complex concepts into manageable steps.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="platform-section" id="platform">
+        <div class="container platform-container">
+            <div class="platform-content">
+                <h2>Intelligent Code Analysis</h2>
+                <p>Our AI-powered platform analyzes your code in real-time, providing explanations, detecting errors, and offering suggestions for improvement.</p>
+                <button class="btn btn-primary" id="analyze-code-btn">Try Code Analysis</button>
+            </div>
+            <div class="code-editor">
+                <div class="editor-header">
+                    <div class="editor-title">example.js</div>
+                    <div class="editor-actions">
+                        <div class="editor-action red"></div>
+                        <div class="editor-action yellow"></div>
+                        <div class="editor-action green"></div>
+                    </div>
+                </div>
+                <div class="editor-content">
+                    <div class="code-line"><span class="code-keyword">function</span> <span class="code-function">calculateAverage</span>(numbers) {</div>
+                    <div class="code-line">  <span class="code-keyword">let</span> total = 0;</div>
+                    <div class="code-line">  <span class="code-keyword">for</span>(<span class="code-keyword">let</span> i = 0; i < numbers.length; i++) {</div>
+                    <div class="code-line">    total += numbers[i];</div>
+                    <div class="code-line">  }</div>
+                    <div class="code-line">  <span class="code-keyword">const</span> average = total / numbers.length;</div>
+                    <div class="code-line">  <span class="code-keyword">return</span> average;</div>
+                    <div class="code-line">}</div>
+                    <div class="code-line"> </div>
+                    <div class="code-line"><span class="code-comment">// Test the function</span></div>
+                    <div class="code-line"><span class="code-keyword">const</span> scores = [85, 90, 78, 92, 88];</div>
+                    <div class="code-line"><span class="code-keyword">const</span> avg = calculateAverage(scores);</div>
+                    <div class="code-line">console.log(<span class="code-string">"Average score:"</span>, avg);</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="tutorials" id="tutorials">
+        <div class="container">
+            <div class="section-title">
+                <h2>Interactive Tutorials</h2>
+                <p>Learn programming through guided tutorials tailored to your experience level</p>
+            </div>
+            <div class="tutorials-grid">
+                <div class="tutorial-card">
+                    <div class="tutorial-image">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/025cad05-9b94-44e8-80ae-52571f788100.png" alt="JavaScript Basics tutorial cover showing code examples">
+                    </div>
+                    <div class="tutorial-content">
+                        <span class="difficulty beginner">Beginner</span>
+                        <h3>JavaScript Fundamentals</h3>
+                        <p>Learn the basics of JavaScript programming including variables, functions, and control structures.</p>
+                        <div class="tutorial-meta">
+                            <span>12 Lessons</span>
+                            <span>2 Hours</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="tutorial-card">
+                    <div class="tutorial-image">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/0a3817cd-ab56-47e1-95a6-23e1bcca9f31.png" alt="Debugging Techniques tutorial cover showing magnifying glass over code">
+                    </div>
+                    <div class="tutorial-content">
+                        <span class="difficulty intermediate">Intermediate</span>
+                        <h3>Debugging Techniques</h3>
+                        <p>Master debugging skills with practical examples and AI-powered error detection.</p>
+                        <div class="tutorial-meta">
+                            <span>8 Lessons</span>
+                            <span>1.5 Hours</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="tutorial-card">
+                    <div class="tutorial-image">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/479155d0-37b6-4e60-b5b9-db56a180598a.png" alt="Data Structures tutorial cover showing visualizations of data structures">
+                    </div>
+                    <div class="tutorial-content">
+                        <span class="difficulty advanced">Advanced</span>
+                        <h3>Data Structures & Algorithms</h3>
+                        <p>Deep dive into data structures and algorithms with code challenges and solutions.</p>
+                        <div class="tutorial-meta">
+                            <span>15 Lessons</span>
+                            <span>3 Hours</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-section">
+        <div class="container">
+            <h2>Start Your Coding Journey Today</h2>
+            <p>Join thousands of students who are learning to code with our AI-powered platform. Get personalized guidance, instant feedback, and master programming skills faster.</p>
+            <button class="btn btn-light">Get Started for Free</button>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>CodeMentor</h3>
+                    <ul>
+                        <li><a href="#">About Us</a></li>
+                        <li><a href="#">Careers</a></li>
+                        <li><a href="#">Blog</a></li>
+                        <li><a href="#">Press</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Features</h3>
+                    <ul>
+                        <li><a href="#">Code Analysis</a></li>
+                        <li><a href="#">Debugging Assistant</a></li>
+                        <li><a href="#">Exercise Generator</a></li>
+                        <li><a href="#">Interactive Tutorials</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Resources</h3>
+                    <ul>
+                        <li><a href="#">Documentation</a></li>
+                        <li><a href="#">API</a></li>
+                        <li><a href="#">Community</a></li>
+                        <li><a href="#">Support</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Connect</h3>
+                    <ul>
+                        <li><a href="#">Twitter</a></li>
+                        <li><a href="#">LinkedIn</a></li>
+                        <li><a href="#">GitHub</a></li>
+                        <li><a href="#">Discord</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2023 CodeMentor. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Code Analysis Modal -->
+    <div class="modal" id="analysis-modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2>Code Analysis Results</h2>
+            <div class="analysis-result">
+                <h3>Code Explanation</h3>
+                <p>This function calculates the average of an array of numbers by summing all values and dividing by the count.</p>
+                
+                <h3>Potential Issues</h3>
+                <div class="error-item">
+                    <p><strong>Edge Case:</strong> The function doesn't handle empty arrays, which would result in division by zero.</p>
+                </div>
+                
+                <h3>Suggestions</h3>
+                <div class="suggestion-item">
+                    <p><strong>Improvement:</strong> Add input validation to handle empty arrays and non-array inputs.</p>
+                </div>
+                <div class="suggestion-item">
+                    <p><strong>Modernization:</strong> Consider using reduce() method for a more concise implementation.</p>
+                </div>
+                
+                <h3>Alternative Implementation</h3>
+                <div class="editor-content">
+                    <div class="code-line"><span class="code-keyword">function</span> <span class="code-function">calculateAverage</span>(numbers) {</div>
+                    <div class="code-line">  <span class="code-keyword">if</span> (!Array.isArray(numbers) || numbers.length === 0) {</div>
+                    <div class="code-line">    <span class="code-keyword">return</span> 0;</div>
+                    <div class="code-line">  }</div>
+                    <div class="code-line">  <span class="code-keyword">return</span> numbers.reduce((sum, num) => sum + num, 0) / numbers.length;</div>
+                    <div class="code-line">}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Modal functionality
+        const modal = document.getElementById('analysis-modal');
+        const analyzeBtn = document.getElementById('analyze-code-btn');
+        const closeBtn = document.querySelector('.close-modal');
+        
+        analyzeBtn.addEventListener('click', () => {
+            modal.style.display = 'flex';
+        });
+        
+        closeBtn.addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+        
+        window.addEventListener('click', (event) => {
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+        
+        // Simulated AI analysis function
+        function analyzeCode(code) {
+            // In a real implementation, this would call an AI API
+            return {
+                explanation: "This function calculates the average of an array of numbers by summing all values and dividing by the count.",
+                errors: [
+                    "Edge Case: The function doesn't handle empty arrays, which would result in division by zero."
+                ],
+                suggestions: [
+                    "Improvement: Add input validation to handle empty arrays and non-array inputs.",
+                    "Modernization: Consider using reduce() method for a more concise implementation."
+                ],
+                improvedCode: `function calculateAverage(numbers) {
+  if (!Array.isArray(numbers) || numbers.length === 0) {
+    return 0;
+  }
+  return numbers.reduce((sum, num) => sum + num, 0) / numbers.length;
+}`
+            };
+        }
+        
+        // Exercise generation based on difficulty
+        function generateExercise(difficulty) {
+            const exercises = {
+                beginner: {
+                    title: "Basic Function Implementation",
+                    description: "Create a function that returns the sum of two numbers.",
+                    hint: "Remember to define parameters and return the result."
+                },
+                intermediate: {
+                    title: "Array Manipulation",
+                    description: "Write a function that removes duplicates from an array.",
+                    hint: "Consider using a Set or filter method for an efficient solution."
+                },
+                advanced: {
+                    title: "Algorithm Challenge",
+                    description: "Implement a function that checks if a string is a palindrome.",
+                    hint: "Think about comparing characters from the start and end moving inward."
+                }
+            };
+            
+            return exercises[difficulty] || exercises.beginner;
+        }
+    </script>
+</body>
+</html>
